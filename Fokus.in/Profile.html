@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Akun - fokus.in</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen">
+    <script src="nav.js" data-active="profile"></script>
+
+    <div class="md:pl-64 pt-14 md:pt-0 min-h-screen">
+    <main class="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+        <header>
+            <h1 class="text-2xl font-bold">Profil &amp; Akun Saya</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Kelola identitas belajar, preferensi, dan capaian produktivitas Anda di satu tempat.</p>
+        </header>
+
+        <div id="profile-card"></div>
+    </main>
+    </div>
+
+    <script>
+        function renderProfile() {
+            const user = getCurrentUser();
+            const card = document.getElementById('profile-card');
+            if (!user) {
+                card.innerHTML = `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800">
+                    <!-- Banner Header seperti web modern -->
+                    <div class="h-32 sm:h-40 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 relative flex items-end justify-center sm:justify-start px-6 sm:px-8 pb-0">
+                        <div class="translate-y-1/2 w-24 h-24 rounded-full bg-white dark:bg-slate-900 p-1.5 shadow-xl">
+                            <div class="w-full h-full rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-4xl text-slate-500 dark:text-slate-400">
+                                👤
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Isi Utama -->
+                    <div class="pt-16 pb-8 px-6 sm:px-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                            <div>
+                                <h2 class="text-2xl font-bold">Selamat Datang di fokus.in</h2>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Masuk ke akun Anda untuk menyimpan progres belajar, target harian, dan riwayat fokus secara otomatis.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2.5 shrink-0">
+                                <a href="login.html" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow-md transition">Masuk / Daftar</a>
+                                <a href="Home.html" class="px-5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-semibold transition">Kembali ke Beranda</a>
+                            </div>
+                        </div>
+
+                        <!-- Keuntungan Login (seperti halaman akun web umum) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+                                <div class="text-2xl mb-2">📊</div>
+                                <h3 class="font-bold text-sm mb-1">Statistik Personal</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Pantau total jam fokus mingguan dan tren produktivitas Anda.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+                                <div class="text-2xl mb-2">🔥</div>
+                                <h3 class="font-bold text-sm mb-1">Lencana &amp; Rekor</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Kumpulkan lencana konsistensi belajar dari Pemula hingga Master Fokus.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+                                <div class="text-2xl mb-2">🤝</div>
+                                <h3 class="font-bold text-sm mb-1">Kolaborasi Tim</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Terhubung dengan rekan belajar untuk berbagi notulen dan tugas.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            } else {
+                const tasks = readJSON('fokusin_tasks', []);
+                const sessions = readJSON('fokusin_sessions', []);
+                const doneTasks = tasks.filter(t => t.done).length;
+                const totalMin = sessions.reduce((a, s) => a + (Number(s.minutes) || 0), 0);
+                card.innerHTML = `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-800">
+                    <div class="h-32 sm:h-36 bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 relative px-6 sm:px-8">
+                        <div class="absolute left-6 sm:left-8 -bottom-8 w-20 h-20 rounded-full bg-white dark:bg-slate-900 p-1.5 shadow-xl">
+                            <div class="w-full h-full rounded-full bg-indigo-600 text-white flex items-center justify-center text-3xl font-extrabold leading-none">
+                                ${escapeHtml(user.name.charAt(0).toUpperCase())}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-14 sm:pt-16 pb-7 px-6 sm:px-8">
+                        <div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+                            <div class="min-w-0">
+                                <h2 class="text-2xl font-bold break-words">${escapeHtml(user.name)}</h2>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 break-all">${escapeHtml(user.email)}</p>
+                                <span class="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${escapeHtml(user.role || 'Mahasiswa')}</span>
+                            </div>
+                            <button onclick="logoutUser()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-sm font-semibold shadow-sm transition">Keluar Akun</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                                <p class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">${sessions.length}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Sesi Fokus</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                                <p class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">${totalMin} mnt</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Total Waktu</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                                <p class="text-xl font-extrabold text-amber-500">${doneTasks}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Tugas Tuntas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+        }
+        document.addEventListener('DOMContentLoaded', renderProfile);
+        document.addEventListener('fokusin:sync', renderProfile);
+    </script>
+</body>
+</html>

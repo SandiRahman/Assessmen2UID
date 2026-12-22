@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Bareng - fokus.in</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen">
+    <script src="nav.js" data-active="studygroup"></script>
+    <div class="md:pl-64 pt-14 md:pt-0 min-h-screen">
+    <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+        <header class="space-y-2">
+            <h1 class="text-2xl font-bold">🤝 Belajar Bareng</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Gabung ruang belajar publik, buat room sendiri, kirim chat singkat, dan fokus bersama pengguna lainnya.</p>
+        </header>
+
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <p class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400 font-bold">Room Aktif</p>
+                <p id="stats-rooms" class="text-2xl font-extrabold mt-2 text-indigo-600 dark:text-indigo-400">0</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ruang publik yang bisa langsung diikuti.</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <p class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400 font-bold">Peserta Aktif</p>
+                <p id="stats-members" class="text-2xl font-extrabold mt-2 text-emerald-600 dark:text-emerald-400">0</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Total peserta dari seluruh room belajar.</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <p class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400 font-bold">Room Saya</p>
+                <p id="stats-current" class="text-base font-bold mt-2 text-amber-500">Belum Gabung</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Buat atau gabung satu room untuk mulai belajar bersama.</p>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <section class="xl:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+                <div>
+                    <h2 class="font-bold text-lg">+ Buat Room Belajar</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Room yang dibuat otomatis bisa langsung kamu ikuti.</p>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nama Room</label>
+                        <input id="room-title" type="text" maxlength="40" placeholder="Contoh: Sprint UID Malam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Topik Belajar</label>
+                        <input id="room-topic" type="text" maxlength="60" placeholder="Contoh: Tugas Besar UID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Tanggal</label>
+                            <input id="room-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Jam</label>
+                            <input id="room-time" type="time" value="19:00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Mode</label>
+                            <select id="room-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                                <option value="Online">Online</option>
+                                <option value="Offline">Offline</option>
+                                <option value="Hybrid">Hybrid</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Kapasitas</label>
+                            <input id="room-capacity" type="number" min="2" max="50" value="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Catatan Singkat</label>
+                        <textarea id="room-note" rows="3" maxlength="140" placeholder="Contoh: Fokus 2 sesi Pomodoro dan tanya jawab 15 menit di akhir." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm resize-none"></textarea>
+                    </div>
+                    <button type="button" onclick="createRoom()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">Buat Room &amp; Gabung</button>
+                </div>
+            </section>
+
+            <section class="xl:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-lg">Room Belajar Publik</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Pilih room yang sesuai topik, jam, dan gaya belajar kamu.</p>
+                    </div>
+                    <input id="room-search" type="text" placeholder="Cari topik atau nama room..." oninput="renderStudyRooms()" class="w-full sm:w-72 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                </div>
+                <div id="study-room-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+            </section>
+        </div>
+
+        <section id="my-room-panel" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5 hidden">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">Ruang Belajar Saya</span>
+                        <span id="my-room-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Siap</span>
+                    </div>
+                    <h2 id="my-room-title" class="text-xl font-bold">-</h2>
+                    <p id="my-room-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">-</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleReadyStatus()" id="ready-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Tandai Siap</button>
+                    <button type="button" onclick="quickGroupFocus()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Mulai Fokus 25 Menit</button>
+                    <button type="button" onclick="leaveCurrentRoom()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">Keluar Room</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4">
+                        <h3 class="font-bold text-sm mb-3">👥 Peserta Room</h3>
+                        <ul id="participant-list" class="space-y-2"></ul>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4">
+                        <h3 class="font-bold text-sm mb-3">📝 Catatan Room</h3>
+                        <p id="my-room-note" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">-</p>
+                    </div>
+                </div>
+                <div class="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-sm">💬 Chat &amp; Koordinasi</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Pesan singkat akan tersimpan di room ini.</p>
+                        </div>
+                        <span id="room-message-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400">0 pesan</span>
+                    </div>
+                    <div id="room-chat-list" class="h-64 overflow-y-auto space-y-3 pr-1"></div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input id="room-chat-input" type="text" maxlength="180" placeholder="Tulis pesan untuk room belajar ini..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+                        <button type="button" onclick="sendRoomMessage()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white dark:text-slate-900 text-white text-sm font-semibold">Kirim</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <script>
+        const STORAGE_ROOMS = 'fokusin_study_rooms';
+        const STORAGE_JOINED = 'fokusin_joined_room';
+
+        function getDisplayUser() {
+            const user = getCurrentUser();
+            return user?.name?.trim() || 'Pengguna Fokus';
+        }
+
+        function seedRoomsIfNeeded() {
+            const existing = readJSON(STORAGE_ROOMS, null);
+            if (existing && existing.length) return;
+            const today = new Date();
+            const d1 = dateKey(today);
+            const d2 = new Date(today); d2.setDate(today.getDate() + 1);
+            const sample = [
+                {
+                    id: Date.now() + 1,
+                    title: 'Sprint UID Sore',
+                    topic: 'Tugas Besar UID & Finishing Tampilan',
+                    date: d1,
+                    time: '19:00',
+                    mode: 'Online',
+                    capacity: 8,
+                    note: '2 sesi Pomodoro lalu review hasil desain di akhir.',
+                    host: 'Sinta',
+                    participants: [
+                        { name: 'Sinta', ready: true },
+                        { name: 'Raka', ready: false },
+                        { name: 'Nabila', ready: true }
+                    ],
+                    messages: [
+                        { id: Date.now() + 101, sender: 'Sinta', text: 'Halo, nanti kita fokus 2 sesi ya.', time: '18:40' },
+                        { id: Date.now() + 102, sender: 'Raka', text: 'Siap, aku join untuk bagian wireframe.', time: '18:42' }
+                    ]
+                },
+                {
+                    id: Date.now() + 2,
+                    title: 'Belajar Matdis Bareng',
+                    topic: 'Latihan Proposisi, Boolean, dan K-Map',
+                    date: dateKey(d2),
+                    time: '20:00',
+                    mode: 'Hybrid',
+                    capacity: 10,
+                    note: 'Bawa soal yang masih bingung, nanti dibahas bareng.',
+                    host: 'Bima',
+                    participants: [
+                        { name: 'Bima', ready: true },
+                        { name: 'Alya', ready: false }
+                    ],
+                    messages: [
+                        { id: Date.now() + 201, sender: 'Bima', text: 'Fokus ke latihan kuis minggu ini ya.', time: '09:15' }
+                    ]
+                }
+            ];
+            localStorage.setItem(STORAGE_ROOMS, JSON.stringify(sample));
+        }
+
+        function getRooms() {
+            return readJSON(STORAGE_ROOMS, []);
+        }
+
+        function saveRooms(rooms) {
+            localStorage.setItem(STORAGE_ROOMS, JSON.stringify(rooms));
+            notifyDataChanged(STORAGE_ROOMS);
+        }
+
+        function getJoinedRoomId() {
+            return Number(localStorage.getItem(STORAGE_JOINED)) || null;
+        }
+
+        function setJoinedRoomId(id) {
+            if (id) localStorage.setItem(STORAGE_JOINED, String(id));
+            else localStorage.removeItem(STORAGE_JOINED);
+        }
+
+        function formatRoomSchedule(room) {
+            const pretty = new Date(room.date + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            return `${pretty} • ${room.time} • ${room.mode}`;
+        }
+
+        function isInRoom(room, username = getDisplayUser()) {
+            return room.participants.some(p => p.name === username);
+        }
+
+        function getRoomById(id) {
+            return getRooms().find(r => Number(r.id) === Number(id)) || null;
+        }
+
+        function renderStats() {
+            const rooms = getRooms();
+            const joined = getRoomById(getJoinedRoomId());
+            const memberCount = rooms.reduce((sum, room) => sum + room.participants.length, 0);
+            document.getElementById('stats-rooms').textContent = rooms.length;
+            document.getElementById('stats-members').textContent = memberCount;
+            document.getElementById('stats-current').textContent = joined ? joined.title : 'Belum Gabung';
+        }
+
+        function renderStudyRooms() {
+            const search = document.getElementById('room-search').value.trim().toLowerCase();
+            const rooms = getRooms().filter(room => {
+                const hay = `${room.title} ${room.topic} ${room.mode} ${room.host}`.toLowerCase();
+                return !search || hay.includes(search);
+            });
+            const currentUser = getDisplayUser();
+            const joinedId = getJoinedRoomId();
+            const box = document.getElementById('study-room-list');
+            if (!rooms.length) {
+                box.innerHTML = '<div class="col-span-full text-sm text-slate-500 dark:text-slate-400 italic">Tidak ada room yang cocok dengan pencarianmu.</div>';
+                return;
+            }
+            box.innerHTML = rooms.map(room => {
+                const joined = isInRoom(room, currentUser);
+                const full = room.participants.length >= Number(room.capacity);
+                const isCurrent = Number(joinedId) === Number(room.id);
+                return `
+                <article class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-800/60 flex flex-col gap-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${escapeHtml(room.mode)}</span>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Host: ${escapeHtml(room.host)}</span>
+                            </div>
+                            <h3 class="font-bold text-base">${escapeHtml(room.title)}</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(room.topic)}</p>
+                        </div>
+                        ${isCurrent ? '<span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Room Saya</span>' : ''}
+                    </div>
+                    <div class="space-y-1 text-xs text-slate-500 dark:text-slate-400">
+                        <p>🗓️ ${escapeHtml(formatRoomSchedule(room))}</p>
+                        <p>👥 ${room.participants.length}/${room.capacity} peserta</p>
+                        <p>📝 ${escapeHtml(room.note || 'Tidak ada catatan tambahan.')}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-auto">
+                        <button type="button" onclick="joinRoom(${room.id})" class="px-4 py-2 rounded-xl text-sm font-semibold ${joined ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : full ? 'bg-slate-300 dark:bg-slate-700 text-slate-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}" ${(!joined && full) ? 'disabled' : ''}>${joined ? 'Sudah Gabung' : full ? 'Room Penuh' : 'Gabung Room'}</button>
+                        <button type="button" onclick="openRoom(${room.id})" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700">Lihat Room</button>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function createRoom() {
+            const title = document.getElementById('room-title').value.trim();
+            const topic = document.getElementById('room-topic').value.trim();
+            const date = document.getElementById('room-date').value || dateKey();
+            const time = document.getElementById('room-time').value || '19:00';
+            const mode = document.getElementById('room-mode').value;
+            const capacity = Math.max(2, Number(document.getElementById('room-capacity').value) || 8);
+            const note = document.getElementById('room-note').value.trim();
+            if (!title || !topic) {
+                showToast('Isi nama room dan topik belajar terlebih dahulu.');
+                return;
+            }
+            const me = getDisplayUser();
+            const rooms = getRooms();
+            const room = {
+                id: Date.now(),
+                title, topic, date, time, mode, capacity, note,
+                host: me,
+                participants: [{ name: me, ready: true }],
+                messages: [{ id: Date.now() + 1, sender: 'Sistem', text: `${me} membuat room ini. Selamat belajar bersama!`, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) }]
+            };
+            rooms.unshift(room);
+            saveRooms(rooms);
+            setJoinedRoomId(room.id);
+            ['room-title','room-topic','room-note'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('room-capacity').value = 8;
+            showToast('Room belajar berhasil dibuat dan kamu sudah otomatis bergabung.');
+            renderAllStudyGroup();
+        }
+
+        function joinRoom(roomId) {
+            const me = getDisplayUser();
+            const joinedId = getJoinedRoomId();
+            if (joinedId && Number(joinedId) !== Number(roomId)) {
+                const ok = confirm('Kamu sedang tergabung di room lain. Pindah ke room baru?');
+                if (!ok) return;
+                leaveCurrentRoom(true);
+            }
+            const rooms = getRooms();
+            const room = rooms.find(r => Number(r.id) === Number(roomId));
+            if (!room) return;
+            if (!isInRoom(room, me)) {
+                if (room.participants.length >= Number(room.capacity)) {
+                    showToast('Room ini sudah penuh.');
+                    return;
+                }
+                room.participants.push({ name: me, ready: false });
+                room.messages.push({ id: Date.now(), sender: 'Sistem', text: `${me} bergabung ke room.`, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+                saveRooms(rooms);
+            }
+            setJoinedRoomId(roomId);
+            showToast(`Kamu bergabung ke room ${room.title}.`);
+            renderAllStudyGroup();
+        }
+
+        function openRoom(roomId) {
+            const joined = getJoinedRoomId();
+            if (Number(joined) !== Number(roomId)) {
+                showToast('Gabung room ini dulu untuk membuka panel interaksi lengkapnya.');
+                return;
+            }
+            document.getElementById('my-room-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function leaveCurrentRoom(silent = false) {
+            const roomId = getJoinedRoomId();
+            if (!roomId) return;
+            const me = getDisplayUser();
+            const rooms = getRooms();
+            const room = rooms.find(r => Number(r.id) === Number(roomId));
+            if (room) {
+                room.participants = room.participants.filter(p => p.name !== me);
+                room.messages.push({ id: Date.now(), sender: 'Sistem', text: `${me} keluar dari room.`, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+                if (!room.participants.length) {
+                    const idx = rooms.findIndex(r => Number(r.id) === Number(roomId));
+                    if (idx >= 0) rooms.splice(idx, 1);
+                }
+                saveRooms(rooms);
+            }
+            setJoinedRoomId(null);
+            if (!silent) showToast('Kamu keluar dari room belajar.');
+            renderAllStudyGroup();
+        }
+
+        function toggleReadyStatus() {
+            const roomId = getJoinedRoomId();
+            const me = getDisplayUser();
+            const rooms = getRooms();
+            const room = rooms.find(r => Number(r.id) === Number(roomId));
+            if (!room) return;
+            const participant = room.participants.find(p => p.name === me);
+            if (!participant) return;
+            participant.ready = !participant.ready;
+            room.messages.push({ id: Date.now(), sender: 'Sistem', text: `${me} ${participant.ready ? 'siap untuk belajar' : 'sedang belum siap'}.`, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+            saveRooms(rooms);
+            renderAllStudyGroup();
+        }
+
+        function quickGroupFocus() {
+            const room = getRoomById(getJoinedRoomId());
+            if (!room) return;
+            logFocusSession(25);
+            const rooms = getRooms();
+            const current = rooms.find(r => Number(r.id) === Number(room.id));
+            current.messages.push({ id: Date.now(), sender: 'Sistem', text: `${getDisplayUser()} memulai sesi fokus 25 menit. Semangat!`, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+            saveRooms(rooms);
+            showToast('Sesi fokus 25 menit berhasil dicatat. Lanjutkan belajar bersama!');
+            renderAllStudyGroup();
+        }
+
+        function sendRoomMessage() {
+            const roomId = getJoinedRoomId();
+            const me = getDisplayUser();
+            const input = document.getElementById('room-chat-input');
+            const text = input.value.trim();
+            if (!roomId) {
+                showToast('Gabung room dulu untuk mengirim pesan.');
+                return;
+            }
+            if (!text) {
+                showToast('Pesan tidak boleh kosong.');
+                return;
+            }
+            const rooms = getRooms();
+            const room = rooms.find(r => Number(r.id) === Number(roomId));
+            if (!room) return;
+            room.messages.push({ id: Date.now(), sender: me, text, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+            saveRooms(rooms);
+            input.value = '';
+            renderJoinedRoom();
+        }
+
+        function renderJoinedRoom() {
+            const panel = document.getElementById('my-room-panel');
+            const room = getRoomById(getJoinedRoomId());
+            if (!room) {
+                panel.classList.add('hidden');
+                return;
+            }
+            panel.classList.remove('hidden');
+            document.getElementById('my-room-title').textContent = room.title;
+            document.getElementById('my-room-subtitle').textContent = `${room.topic} • ${formatRoomSchedule(room)}`;
+            document.getElementById('my-room-note').textContent = room.note || 'Belum ada catatan tambahan untuk room ini.';
+            const me = room.participants.find(p => p.name === getDisplayUser());
+            const ready = !!me?.ready;
+            document.getElementById('my-room-badge').textContent = ready ? 'Status: Siap' : 'Status: Belum Siap';
+            document.getElementById('ready-btn').textContent = ready ? 'Tandai Belum Siap' : 'Tandai Siap';
+            document.getElementById('participant-list').innerHTML = room.participants.map(p => `
+                <li class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold truncate">${escapeHtml(p.name)}</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">${p.name === room.host ? 'Host Room' : 'Peserta'}</p>
+                    </div>
+                    <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold ${p.ready ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}">${p.ready ? 'Siap' : 'Standby'}</span>
+                </li>
+            `).join('');
+            const chat = document.getElementById('room-chat-list');
+            const messages = room.messages.slice().sort((a,b) => a.id - b.id);
+            document.getElementById('room-message-count').textContent = `${messages.length} pesan`;
+            chat.innerHTML = messages.length ? messages.map(m => `
+                <div class="rounded-2xl px-3 py-2.5 ${m.sender === getDisplayUser() ? 'bg-indigo-600 text-white ml-6' : m.sender === 'Sistem' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 mr-6'}">
+                    <div class="flex items-center justify-between gap-3 mb-1">
+                        <span class="text-xs font-bold ${m.sender === getDisplayUser() ? 'text-white/90' : 'text-indigo-600 dark:text-indigo-400'}">${escapeHtml(m.sender)}</span>
+                        <span class="text-[11px] ${m.sender === getDisplayUser() ? 'text-white/70' : 'text-slate-400'}">${escapeHtml(m.time)}</span>
+                    </div>
+                    <p class="text-sm leading-relaxed break-words">${escapeHtml(m.text)}</p>
+                </div>
+            `).join('') : '<p class="text-sm text-slate-400 italic">Belum ada pesan di room ini.</p>';
+            setTimeout(() => { chat.scrollTop = chat.scrollHeight; }, 50);
+        }
+
+        function renderAllStudyGroup() {
+            renderStats();
+            renderStudyRooms();
+            renderJoinedRoom();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            seedRoomsIfNeeded();
+            document.getElementById('room-date').value = dateKey();
+            renderAllStudyGroup();
+            document.getElementById('room-chat-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendRoomMessage();
+                }
+            });
+        });
+        document.addEventListener('fokusin:sync', (e) => {
+            if ([STORAGE_ROOMS, STORAGE_JOINED, 'fokusin_sessions'].includes(e.detail?.key)) renderAllStudyGroup();
+        });
+        window.addEventListener('storage', (e) => {
+            if ([STORAGE_ROOMS, STORAGE_JOINED].includes(e.key)) renderAllStudyGroup();
+        });
+    </script>
+</body>
+</html>

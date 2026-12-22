@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streak - fokus.in</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen">
+    <script src="nav.js" data-active="streak"></script>
+    <div class="md:pl-64 pt-14 md:pt-0 min-h-screen">
+    <main class="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
+        <header>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400 mb-1">Konsistensi belajar</p>
+            <h1 class="text-2xl sm:text-3xl font-bold">Streak Fokus</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Jaga ritme belajar dengan menyelesaikan minimal satu sesi fokus setiap hari.</p>
+        </header>
+
+        <section class="relative overflow-hidden bg-white dark:bg-slate-900 p-7 sm:p-9 rounded-[1.75rem] shadow-sm border border-slate-200 dark:border-slate-800">
+            <div class="absolute -right-12 -top-16 w-48 h-48 rounded-full bg-amber-400/10 pointer-events-none"></div>
+            <div class="relative grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
+                <div>
+                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold">🔥 Rekor aktif</span>
+                    <p id="streak-text" class="text-4xl sm:text-5xl font-extrabold tracking-tight mt-4">0 Hari Beruntun</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Pencapaian saat ini: <strong id="badge-text" class="text-slate-900 dark:text-white">Belum Mulai</strong></p>
+                    <p id="streak-hint" class="text-sm text-slate-500 dark:text-slate-400 mt-4 max-w-xl"></p>
+                </div>
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-amber-500/10 border border-amber-400/20 flex items-center justify-center text-5xl shadow-inner">🔥</div>
+            </div>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+            <div class="flex items-end justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="font-bold text-base">Jenjang Lencana</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Semakin konsisten, semakin tinggi pencapaian yang terbuka.</p>
+                </div>
+                <span id="next-badge" class="text-xs font-semibold text-amber-600 dark:text-amber-400"></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div data-min="1" class="badge-card p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60">
+                    <span class="text-2xl block mb-2">🌱</span><strong class="text-sm block">Pemula</strong><span class="text-slate-500 dark:text-slate-400">1 hari fokus penuh</span>
+                </div>
+                <div data-min="3" class="badge-card p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60">
+                    <span class="text-2xl block mb-2">⚡</span><strong class="text-sm block">Konsisten</strong><span class="text-slate-500 dark:text-slate-400">3 hari tanpa putus</span>
+                </div>
+                <div data-min="7" class="badge-card p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60">
+                    <span class="text-2xl block mb-2">🏅</span><strong class="text-sm block">Fokus Mingguan</strong><span class="text-slate-500 dark:text-slate-400">7 hari berturut-turut</span>
+                </div>
+                <div data-min="14" class="badge-card p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60">
+                    <span class="text-2xl block mb-2">👑</span><strong class="text-sm block">Master Fokus</strong><span class="text-slate-500 dark:text-slate-400">14 hari penuh disiplin</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-bold text-sm">Target hari ini</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Satu sesi 25 menit sudah cukup untuk menjaga streak tetap hidup.</p>
+            </div>
+            <a href="Home.html" class="inline-flex justify-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Mulai Sesi Fokus</a>
+        </section>
+    </main>
+    </div>
+
+    <script>
+        function badgeFor(streak) {
+            if (streak >= 14) return 'Master Fokus 👑';
+            if (streak >= 7) return 'Fokus Mingguan 🏅';
+            if (streak >= 3) return 'Konsisten ⚡';
+            if (streak >= 1) return 'Pemula 🌱';
+            return 'Belum Mulai';
+        }
+        function renderStreak() {
+            const streak = computeStreak();
+            document.getElementById('streak-text').textContent = `${streak} Hari Beruntun`;
+            document.getElementById('badge-text').textContent = badgeFor(streak);
+            document.getElementById('streak-hint').textContent = streak === 0
+                ? 'Mulai dari satu sesi fokus hari ini. Setelah sesi pertama selesai, streak Anda akan mulai tercatat.'
+                : 'Pertahankan ritme ini dengan menuntaskan minimal satu sesi fokus setiap hari.';
+            const goals = [1, 3, 7, 14];
+            const next = goals.find(g => g > streak);
+            document.getElementById('next-badge').textContent = next ? `${next - streak} hari lagi ke lencana berikutnya` : 'Semua lencana utama terbuka';
+            document.querySelectorAll('.badge-card').forEach(card => {
+                const unlocked = streak >= Number(card.dataset.min);
+                card.classList.toggle('ring-2', unlocked);
+                card.classList.toggle('ring-amber-400/50', unlocked);
+                card.classList.toggle('bg-amber-50', unlocked && !document.documentElement.classList.contains('dark'));
+            });
+        }
+        document.addEventListener('DOMContentLoaded', renderStreak);
+        document.addEventListener('fokusin:sync', renderStreak);
+    </script>
+</body>
+</html>
