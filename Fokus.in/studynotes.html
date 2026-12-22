@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Notes - fokus.in</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    <style>
+        /* Scrollbar ramping & estetik */
+        .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+        .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen">
+    <script src="nav.js" data-active="studynotes"></script>
+
+    <div class="md:pl-64 pt-14 md:pt-0 min-h-screen">
+    <main class="max-w-6xl mx-auto p-4 sm:p-6">
+        <!-- Header fleksibel -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+                <h1 class="text-2xl font-bold">Study Notes</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Simpan ringkasan materi kuliah dengan tata letak fleksibel sesuai kenyamananmu.</p>
+            </div>
+            <button type="button" id="toggle-form-btn" onclick="toggleNoteForm()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-xs font-semibold transition shadow-sm">
+                ⇤ Sembunyikan Form
+            </button>
+        </div>
+
+        <!-- Layout Grid Fleksibel -->
+        <div id="notes-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <!-- Panel Kiri: Buat Catatan -->
+            <section id="note-form-panel" class="lg:col-span-4 bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-all duration-300">
+                <div>
+                    <h2 class="text-lg font-bold mb-1">Buat Catatan</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Tulis poin penting kuliah agar mudah dicari saat ujian.</p>
+                    <input id="note-title" type="text" maxlength="100" aria-label="Judul catatan" placeholder="Judul catatan..." class="w-full px-3.5 py-2.5 mb-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <textarea id="note-content" rows="7" aria-label="Isi catatan" placeholder="Isi catatan belajar..." class="w-full px-3.5 py-2.5 mb-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm resize-y min-h-[140px] focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <button onclick="saveNewNote()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow-sm transition">Simpan Catatan</button>
+            </section>
+
+            <!-- Panel Kanan: Catatan Saya -->
+            <section id="note-list-panel" class="lg:col-span-8 min-w-0 flex flex-col transition-all duration-300">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h2 class="text-lg font-bold">Catatan Saya</h2>
+                        <p id="notes-count" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="note-search" type="text" oninput="renderNotes()" aria-label="Cari catatan" placeholder="Cari catatan..." class="w-full sm:w-48 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div class="flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
+                            <button type="button" id="view-table-btn" onclick="setNoteView('table')" class="px-2.5 py-1 rounded-lg transition">📋 Tabel</button>
+                            <button type="button" id="view-card-btn" onclick="setNoteView('card')" class="px-2.5 py-1 rounded-lg transition">🗂️ Kartu</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="my-notes-list" class="flex-1"></div>
+            </section>
+        </div>
+    </main>
+    </div>
+
+    <div id="note-edit-modal" role="dialog" aria-modal="true" aria-labelledby="note-edit-title" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[55]">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h3 id="note-edit-title" class="text-lg font-bold mb-4">Edit Catatan</h3>
+            <input type="hidden" id="edit-note-id">
+            <input id="edit-note-title" type="text" maxlength="100" aria-label="Judul catatan" class="w-full px-3.5 py-2.5 mb-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <textarea id="edit-note-content" rows="5" aria-label="Isi catatan" class="w-full px-3.5 py-2.5 mb-5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm resize-y"></textarea>
+            <div class="flex justify-between">
+                <button onclick="deleteNoteFromModal()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-sm font-medium">Hapus Catatan</button>
+                <div class="flex gap-2">
+                    <button onclick="closeNoteModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 rounded-xl text-sm">Batal</button>
+                    <button onclick="updateNote()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="studynotes.js"></script>
+</body>
+</html>

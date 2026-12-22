@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - fokus.in</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+<style>
+/* Compact dashboard refinement */
+@media (min-width: 1280px) {
+  main { padding-bottom: 1.25rem; }
+  #pomodoro-card { min-height: 430px; }
+}
+#pomodoro-card {
+  background-position: center;
+  isolation: isolate;
+}
+#pomodoro-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(10,15,35,.35), rgba(10,15,35,.08) 55%, rgba(10,15,35,.3));
+  pointer-events: none;
+  z-index: -1;
+}
+#pomodoro-card > * { position: relative; z-index: 1; }
+main section:not(#pomodoro-card) { transition: transform .2s ease, box-shadow .2s ease; }
+main section:not(#pomodoro-card):hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15,23,42,.08); }
+@media (max-width: 767px) {
+  #pomodoro-card { min-height: 390px; }
+  #timer-display { font-size: clamp(4.5rem, 19vw, 7rem); }
+}
+
+/* Smart recommendation card */
+#focus-recommendation {
+  position: relative;
+  overflow: hidden;
+}
+#focus-recommendation::before {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  right: -90px;
+  top: -120px;
+  background: rgba(99,102,241,.10);
+  pointer-events: none;
+}
+#focus-recommendation::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 9999px;
+  right: 70px;
+  bottom: -135px;
+  background: rgba(16,185,129,.08);
+  pointer-events: none;
+}
+#focus-recommendation > * { position: relative; z-index: 1; }
+.recommendation-chip { white-space: normal; }
+
+</style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
+    <script src="nav.js" data-active="home"></script>
+
+    <div class="md:pl-64 pt-14 md:pt-0 min-h-screen">
+    <main class="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4">
+
+        <!-- HERO: Fokus adalah fitur utama halaman Home -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
+            <div><p class="text-xs font-bold tracking-[0.2em] uppercase text-indigo-500 dark:text-indigo-400">Ruang produktivitasmu</p><h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Saatnya fokus pada hal penting.</h1><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Atur sesi, singkirkan distraksi, dan mulai satu langkah kecil.</p></div>
+            <span class="text-xs text-slate-500 dark:text-slate-400">✨ Satu sesi demi satu sesi</span>
+        </header>
+
+
+        <!-- BARIS 1: Timer utama (lebar), rekomendasi di samping -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Kiri: Adaptive Pomodoro Timer -->
+            <section id="pomodoro-card" class="lg:col-span-8 min-w-0 relative rounded-[1.75rem] overflow-hidden shadow-xl shadow-indigo-950/10 bg-cover bg-center p-5 sm:p-7 lg:p-8 flex flex-col justify-between min-h-[390px] sm:min-h-[430px] ring-1 ring-white/10">
+                <div class="flex flex-wrap justify-between items-center gap-2.5">
+                    <div class="flex items-center gap-2">
+                        <div><p class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-white/70 font-semibold">Your focus space</p><h2 class="text-xl sm:text-2xl font-extrabold text-white drop-shadow">Adaptive Pomodoro Timer</h2></div>
+                        <button type="button" onclick="enterFocusMode(true)" class="px-4 py-2 rounded-xl bg-indigo-500/90 hover:bg-indigo-400 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-950/30 backdrop-blur-md border border-white/20 transition">⛶ Mode Fokus</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1 bg-black/35 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/15">
+                        <span class="text-[11px] font-medium text-white/80 mr-1">Tema:</span>
+                        <button type="button" onclick="changePomodoroBg('Pemandangan')" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/15 hover:bg-teal-500 text-white transition">🏔️ Alam</button>
+                        <button type="button" onclick="changePomodoroBg('Astronot')" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/15 hover:bg-violet-500 text-white transition">🧑‍🚀 Astronot</button>
+                        <button type="button" onclick="changePomodoroBg('Laut')" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/15 hover:bg-cyan-500 text-white transition">🌊 Laut</button>
+                        <button type="button" onclick="changePomodoroBg('Langit')" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/15 hover:bg-sky-500 text-white transition">🌌 Langit</button>
+                        <button type="button" onclick="changePomodoroBg('Pepohonan')" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/15 hover:bg-emerald-500 text-white transition">🌲 Hutan</button>
+                    </div>
+                </div>
+
+                <div class="text-center my-5 sm:my-7">
+                    <div class="flex flex-wrap justify-center gap-2.5 mb-4">
+                        <button type="button" data-min="25" onclick="setTimerMode(25)" class="mode-btn px-4 py-2 text-xs sm:text-sm rounded-full text-white border border-white/20">Fokus 25m</button>
+                        <button type="button" data-min="50" onclick="setTimerMode(50)" class="mode-btn px-4 py-2 text-xs sm:text-sm rounded-full text-white border border-white/20">Deep 50m</button>
+                        <button type="button" data-min="5" onclick="setTimerMode(5)" class="mode-btn px-4 py-2 text-xs sm:text-sm rounded-full text-white border border-white/20">Istirahat 5m</button>
+                    </div>
+                    <div id="timer-display" class="text-7xl sm:text-8xl lg:text-[8.5rem] leading-none font-extrabold text-white tracking-wider drop-shadow-2xl tabular-nums mb-6" aria-live="off">25:00</div>
+                    <div class="flex justify-center gap-3">
+                        <button type="button" id="start-btn" onclick="toggleTimer()" class="px-10 py-3 rounded-2xl bg-white text-indigo-950 hover:bg-indigo-50 text-base sm:text-lg font-extrabold shadow-xl shadow-lg transition">Mulai</button>
+                        <button type="button" onclick="resetTimer()" class="px-7 py-3 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white text-sm font-semibold transition">Reset</button>
+                    </div>
+                </div>
+
+                <p id="timer-hint" class="text-sm sm:text-base text-slate-200/90 text-center">Pilih mode lalu tekan Mulai.</p>
+            </section>
+
+        <!-- REKOMENDASI FOKUS: Menghubungkan task, energi, reminder, dan progres -->
+        <section id="focus-recommendation" class="lg:col-span-4 min-w-0 flex flex-col justify-center rounded-[1.6rem] bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-900/60 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col gap-5">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-bold tracking-wide uppercase">
+                            ✦ Rekomendasi Fokus Hari Ini
+                        </span>
+                        <span class="text-[11px] text-slate-400">Berdasarkan task, energi, reminder, dan progresmu</span>
+                    </div>
+
+                    <p id="rec-eyebrow" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">Prioritas berikutnya</p>
+                    <h2 id="rec-title" class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white break-words">Menyiapkan rekomendasi...</h2>
+                    <p id="rec-reason" class="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-3xl leading-relaxed">Fokus.in sedang membaca kondisi produktivitasmu.</p>
+
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <span id="rec-priority" class="recommendation-chip px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-300 text-[11px] font-bold">Prioritas</span>
+                        <span id="rec-energy" class="recommendation-chip px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 text-[11px] font-bold">Energi</span>
+                        <span id="rec-reminder" class="recommendation-chip px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-300 text-[11px] font-bold">Reminder</span>
+                        <span id="rec-progress" class="recommendation-chip px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-300 text-[11px] font-bold">Progres hari ini</span>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-[0.18em] font-bold text-slate-400">Rencana sekarang</p>
+                            <p id="rec-mode" class="font-extrabold text-lg mt-1">Fokus 25 menit</p>
+                        </div>
+                        <div id="rec-icon" class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-sm">🎯</div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+                        <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5">
+                            <p class="text-[10px] text-slate-400">Mulai</p>
+                            <p class="text-xs font-bold mt-0.5">Sekarang</p>
+                        </div>
+                        <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5">
+                            <p class="text-[10px] text-slate-400">Durasi</p>
+                            <p id="rec-duration" class="text-xs font-bold mt-0.5">25m</p>
+                        </div>
+                        <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5">
+                            <p class="text-[10px] text-slate-400">Setelahnya</p>
+                            <p id="rec-after" class="text-xs font-bold mt-0.5">Break 5m</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="startRecommendedFocus()" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">▶ Mulai Rekomendasi</button>
+                        <a href="tasks.html" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-indigo-400 transition" title="Buka Task Manager">Task ↗</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </div>
+
+            <!-- Baris 2: Hari Ini + Energi Diri -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Statistik Hari Ini -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="font-bold text-sm">📊 Hari Ini</h3>
+                        <span class="text-[11px] text-slate-400">Progres Fokus</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 text-center">
+                        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/80 py-2.5 px-2">
+                            <p id="today-sessions" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Sesi fokus</p>
+                        </div>
+                        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/80 py-2.5 px-2">
+                            <p id="today-minutes" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Menit fokus</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Energi Diri -->
+                <div class="flex-1 flex flex-col justify-between bg-gradient-to-br from-white to-indigo-50/70 dark:from-slate-900 dark:to-indigo-950/40 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-indigo-900/50 min-h-[190px]">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h3 class="font-bold text-sm">⚡ Energi Diri</h3>
+                        <span id="energy-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">Siap Fokus</span>
+                    </div>
+
+                    <div class="flex items-center gap-3.5 my-2">
+                        <div class="relative w-16 h-16 shrink-0">
+                            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow" id="home-energy-svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="energyGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                        <stop id="grad-start" offset="0%" stop-color="#10b981"/>
+                                        <stop id="grad-end" offset="100%" stop-color="#34d399"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6" class="text-slate-200 dark:text-slate-800"/>
+                                <circle id="energy-ring" cx="50" cy="50" r="44" fill="none" stroke="url(#energyGrad)" stroke-width="7" stroke-linecap="round"
+                                    stroke-dasharray="276.46" stroke-dashoffset="82.9" transform="rotate(-90 50 50)" style="transition: stroke-dashoffset 0.4s ease, stroke 0.4s ease;"/>
+                                <path id="energy-bolt" d="M54 22 L31 54 H48 L44 78 L69 44 H52 Z" fill="url(#energyGrad)" style="transition: fill 0.4s ease, filter 0.4s ease;"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p id="energy-value" class="text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums leading-none">70%</p>
+                            <p id="energy-label" class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1">Energi Tinggi</p>
+                            <p id="energy-advice" class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">Cocok untuk sesi Fokus 25m atau Deep 50m.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="energy-range" class="sr-only">Atur level energi diri</label>
+                        <input id="energy-range" type="range" min="1" max="100" value="70" oninput="updateEnergyBar(this.value)" class="w-full accent-indigo-600 cursor-pointer">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                            <span>Lelah</span>
+                            <span>Sedang</span>
+                            <span>Penuh</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- FITUR PENDUKUNG: kartu lebih lega dan konsisten -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+            <!-- Kartu 1: Catatan Distraksi -->
+            <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col">
+                <div class="mb-2.5">
+                    <h3 class="font-bold text-sm">📝 Catatan Distraksi</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Catat gangguan tanpa menghentikan timer.</p>
+                </div>
+                <div class="flex gap-2 mb-3">
+                    <input id="distraction-input" type="text" maxlength="120" placeholder="Cek WA, pikiran acak..." class="flex-1 min-w-0 px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    <button type="button" onclick="addDistraction()" class="px-3.5 py-1.5 text-xs bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-semibold shrink-0 transition">Catat</button>
+                </div>
+                <ul id="distraction-list" class="space-y-1.5 text-xs max-h-40 overflow-y-auto flex-1 pr-0.5"></ul>
+            </section>
+
+            <!-- Kartu 2: Musik Fokus (Spotify Multi-Playlist) -->
+            <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+                <div>
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <h2 class="font-bold text-sm">🎧 Musik Fokus (Spotify)</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Pilih, edit (✎), atau hapus (✕) playlist.</p>
+                        </div>
+                        <a id="spotify-external-link" href="https://open.spotify.com/playlist/3C7riAhjnwljwBNe8MSGrI?si=755f3528ba4e4390" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0">Spotify ↗</a>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 mb-2.5">
+                        <button type="button" onclick="openAddPlaylistForm()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition">+ Tambah</button>
+                        <button type="button" onclick="resetDefaultPlaylists()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">↺ Reset</button>
+                    </div>
+
+                    <!-- Form Tambah / Edit Playlist -->
+                    <div id="add-playlist-form" class="hidden mb-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <p id="playlist-form-title" class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Tambah Playlist Baru</p>
+                            <button type="button" onclick="closePlaylistForm()" class="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+                        </div>
+                        <input type="hidden" id="edit-playlist-index" value="-1">
+                        <input id="custom-playlist-name" type="text" maxlength="35" placeholder="Nama playlist" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input id="custom-playlist-url" type="text" placeholder="Link playlist Spotify..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" id="playlist-save-btn" onclick="savePlaylistForm()" class="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Simpan</button>
+                    </div>
+
+                    <!-- Tombol Pilihan Playlist -->
+                    <div class="flex flex-wrap gap-1.5 mb-2.5 max-h-24 overflow-y-auto" id="spotify-playlist-tabs"></div>
+                </div>
+
+                <div>
+                    <div id="home-spotify-iframe-wrap">
+                        <iframe
+                            id="spotify-iframe"
+                            style="border-radius:10px"
+                            src="https://open.spotify.com/embed/playlist/3C7riAhjnwljwBNe8MSGrI?utm_source=generator&theme=0"
+                            width="100%"
+                            height="80"
+                            frameBorder="0"
+                            allowfullscreen=""
+                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                            loading="lazy"
+                            title="Spotify Playlist Fokus">
+                        </iframe>
+                    </div>
+                    <div id="home-spotify-shell-note" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2">
+                        <span>🎧 <strong>Aktif di pojok kanan bawah</strong></span>
+                        <button type="button" onclick="enterFocusMode(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold shrink-0 transition">⛶ Fullscreen</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kartu 3: Asisten Fokus Pintar -->
+            <section class="md:col-span-2 xl:col-span-3 bg-gradient-to-r from-indigo-50/90 via-white to-violet-50/80 dark:from-indigo-950/40 dark:via-slate-900 dark:to-violet-950/30 p-4 sm:p-5 rounded-2xl shadow-sm border border-indigo-200/70 dark:border-indigo-900/50 flex flex-col md:flex-row md:items-center gap-4">
+                <div class="flex items-center justify-between gap-3 md:w-[30%] md:min-w-[230px]">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-sm shrink-0">🤖</span>
+                        <div class="min-w-0">
+                            <h2 class="font-bold text-sm truncate">Asisten Fokus Pintar</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Saran anti-distraksi berbasis pola</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="analyzeDistractionsAI()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold shrink-0 transition shadow-sm">✨ Analisis</button>
+                </div>
+                <div id="ai-coach-box" class="flex-1 min-w-0 min-h-[92px] bg-white/80 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-xs text-slate-700 dark:text-slate-200 space-y-1.5 max-h-36 overflow-y-auto">
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Catat minimal 1 distraksi lalu klik <strong>Analisis</strong> agar asisten memberi saran spesifik berdasarkan pola yang terdeteksi.</p>
+                </div>
+            </section>
+        </div>
+
+    </main>
+    </div>
+
+    <style>.mode-btn{background:rgba(255,255,255,.2)}.mode-btn:hover{background:rgba(255,255,255,.3)}.mode-btn.active{background:#4f46e5;font-weight:600}</style>
+    <script src="script.js"></script>
+
+    <!-- Overlay Mode Fokus Fullscreen & Estetik -->
+    <div id="focus-overlay" class="fixed inset-0 z-[100] hidden flex-col justify-between p-6 sm:p-10 bg-cover bg-center transition-all duration-500">
+        <!-- Header Mode Fokus: Switcher Tema -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5 bg-black/45 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15">
+                <span class="text-xs font-medium text-white/80 mr-1">Suasana:</span>
+                <button onclick="changePomodoroBg('Pemandangan')" data-theme="Pemandangan" class="focus-theme-btn text-xs px-3 py-1 rounded-xl bg-white/10 hover:bg-teal-500/80 text-white transition">🏔️ Pemandangan</button>
+                <button onclick="changePomodoroBg('Astronot')" data-theme="Astronot" class="focus-theme-btn text-xs px-3 py-1 rounded-xl bg-white/10 hover:bg-violet-500/80 text-white transition">🧑‍🚀 Astronot</button>
+                <button onclick="changePomodoroBg('Laut')" data-theme="Laut" class="focus-theme-btn text-xs px-3 py-1 rounded-xl bg-white/10 hover:bg-cyan-500/80 text-white transition">🌊 Laut</button>
+                <button onclick="changePomodoroBg('Langit')" data-theme="Langit" class="focus-theme-btn text-xs px-3 py-1 rounded-xl bg-white/10 hover:bg-sky-500/80 text-white transition">🌌 Langit</button>
+                <button onclick="changePomodoroBg('Pepohonan')" data-theme="Pepohonan" class="focus-theme-btn text-xs px-3 py-1 rounded-xl bg-white/10 hover:bg-emerald-500/80 text-white transition">🌲 Pepohonan</button>
+                <button onclick="changePomodoroBg('Senja')" data-theme="Senja" class="focus-theme-btn text-xs px-3 py-1 rounded-xl bg-white/10 hover:bg-amber-500/80 text-white transition">🌅 Senja</button>
+            </div>
+            <button onclick="exitFocusMode()" class="px-4 py-2 rounded-2xl bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/15 text-white text-xs font-semibold transition">
+                ✕ Keluar Mode Fokus
+            </button>
+        </div>
+
+        <!-- Tengah: Timer Besar -->
+        <div class="flex flex-col items-center text-center my-auto py-8">
+            <span id="focus-mode-badge" class="px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold tracking-wider uppercase mb-6">
+                Deep Work Mode
+            </span>
+            <div id="focus-timer-display" class="text-8xl sm:text-9xl font-bold text-white tracking-wider drop-shadow-2xl tabular-nums">
+                25:00
+            </div>
+            <p id="focus-mode-quote" class="mt-6 max-w-md text-sm text-white/80 italic drop-shadow">
+                "Satu sesi fokus penuh mengalahkan berjam-jam belajar sambil terdistraksi."
+            </p>
+            <div class="flex items-center gap-3 mt-8">
+                <button id="focus-toggle-btn" onclick="toggleTimer()" class="px-8 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm shadow-xl transition">
+                    Jeda
+                </button>
+                <button onclick="resetTimer()" class="px-6 py-3 rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white font-semibold text-sm transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Bawah: Catat Distraksi Cepat -->
+        <div class="max-w-md w-full mx-auto">
+            <div class="flex gap-2 bg-black/40 backdrop-blur-md p-2 rounded-2xl border border-white/15">
+                <input id="focus-distraction-input" type="text" placeholder="Ada distraksi? Catat cepat di sini..." class="flex-1 bg-transparent px-3 py-1.5 text-sm text-white placeholder-white/60 focus:outline-none">
+                <button onclick="addFocusDistraction()" class="px-4 py-1.5 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-white text-xs font-semibold transition">Catat</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

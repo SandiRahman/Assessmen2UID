@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengingat & Kalender - fokus.in</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen">
+    <script src="nav.js" data-active="reminder"></script>
+    <div class="md:pl-64 pt-14 md:pt-0 min-h-screen">
+    <main class="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+        <header>
+            <h1 class="text-2xl font-bold">⏰ Pengingat &amp; Kalender Belajar</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Pilih tanggal dan jam di kalender seperti di HP untuk mengatur pengingat belajarmu.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kalender Bulanan Ala HP -->
+            <section class="lg:col-span-7 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="cal-month-label" class="font-bold text-base sm:text-lg"></h2>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm" title="Bulan sebelumnya">‹</button>
+                        <button type="button" onclick="goToday()" class="px-2.5 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 text-xs font-semibold">Hari Ini</button>
+                        <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm" title="Bulan berikutnya">›</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 mb-2">
+                    <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                </div>
+                <div id="cal-grid" class="grid grid-cols-7 gap-1.5 text-center"></div>
+            </section>
+
+            <!-- Form Tambah Pengingat untuk Tanggal Terpilih -->
+            <section class="lg:col-span-5 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4">
+                <div class="space-y-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Tanggal Dipilih</span>
+                        <h2 id="selected-date-label" class="text-lg font-bold mt-0.5">-</h2>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="rem-time" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Jam Pengingat</label>
+                            <input id="rem-time" type="time" value="19:00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="rem-title" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Agenda / Pesan Pengingat</label>
+                            <input id="rem-title" type="text" maxlength="80" placeholder="Contoh: Belajar Kalkulus, Kerjakan tugas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                        <button type="button" onclick="addReminder()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+                            + Simpan Pengingat
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pengingat di Tanggal Ini</h3>
+                        <span id="day-rem-count" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">0</span>
+                    </div>
+                    <ul id="day-rem-list" class="space-y-2 max-h-48 overflow-y-auto"></ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- Semua Pengingat Terjadwal -->
+        <section class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+            <h2 class="font-bold text-base mb-3">📋 Semua Pengingat Terjadwal</h2>
+            <ul id="all-rem-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></ul>
+        </section>
+    </main>
+    </div>
+
+    <script>
+        const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const DAYS_ID = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
+        let viewDate = new Date();
+        let selectedKey = formatKey(new Date());
+
+        function formatKey(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function prettyDate(key) {
+            const [y, m, d] = key.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return `${DAYS_ID[dt.getDay()]}, ${d} ${MONTHS_ID[m - 1]} ${y}`;
+        }
+
+        function getReminders() {
+            return readJSON('fokusin_reminders', []);
+        }
+
+        function saveReminders(list) {
+            localStorage.setItem('fokusin_reminders', JSON.stringify(list));
+            if (typeof notifyDataChanged === 'function') notifyDataChanged('fokusin_reminders');
+        }
+
+        function changeMonth(delta) {
+            viewDate.setMonth(viewDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function goToday() {
+            viewDate = new Date();
+            selectedKey = formatKey(new Date());
+            renderAll();
+        }
+
+        function selectDate(key) {
+            selectedKey = key;
+            renderAll();
+        }
+
+        function addReminder() {
+            const time = document.getElementById('rem-time').value;
+            const title = document.getElementById('rem-title').value.trim() || 'Waktunya belajar fokus!';
+            if (!time) {
+                showToast('Pilih jam pengingat terlebih dahulu.');
+                return;
+            }
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+            const list = getReminders();
+            list.push({ id: Date.now(), date: selectedKey, time, title, fired: false });
+            list.sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+            saveReminders(list);
+            document.getElementById('rem-title').value = '';
+            showToast(`Pengingat disimpan untuk ${prettyDate(selectedKey)} pukul ${time}`);
+            renderAll();
+        }
+
+        function resetReminder(id) {
+            const list = getReminders();
+            const item = list.find(r => r.id === id);
+            if (item) {
+                item.fired = false;
+                saveReminders(list);
+                showToast('Pengingat diaktifkan kembali.');
+                renderAll();
+            }
+        }
+
+        function deleteReminder(id) {
+            const list = getReminders().filter(r => r.id !== id);
+            saveReminders(list);
+            showToast('Pengingat dihapus.');
+            renderAll();
+        }
+
+        function renderCalendar() {
+            const y = viewDate.getFullYear();
+            const m = viewDate.getMonth();
+            document.getElementById('cal-month-label').textContent = `${MONTHS_ID[m]} ${y}`;
+
+            const firstDay = new Date(y, m, 1).getDay();
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            const todayKey = formatKey(new Date());
+            const reminders = getReminders();
+            const remDates = new Set(reminders.map(r => r.date));
+
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="aspect-square"></div>`;
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const isSelected = key === selectedKey;
+                const isToday = key === todayKey;
+                const hasRem = remDates.has(key);
+
+                let cls = 'aspect-square w-full rounded-2xl flex items-center justify-center text-sm font-semibold transition relative leading-none ';
+                if (isSelected) {
+                    cls += 'bg-indigo-600 text-white shadow-md';
+                } else if (isToday) {
+                    cls += 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40';
+                } else {
+                    cls += 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200';
+                }
+                const dot = hasRem ? `<span class="absolute bottom-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-emerald-500'}"></span>` : '';
+                html += `<button type="button" onclick="selectDate('${key}')" class="${cls}"><span>${d}</span>${dot}</button>`;
+            }
+            document.getElementById('cal-grid').innerHTML = html;
+        }
+
+        function renderLists() {
+            document.getElementById('selected-date-label').textContent = prettyDate(selectedKey);
+            const all = getReminders();
+            const dayItems = all.filter(r => r.date === selectedKey);
+            document.getElementById('day-rem-count').textContent = dayItems.length;
+
+            const dayListEl = document.getElementById('day-rem-list');
+            if (dayItems.length === 0) {
+                dayListEl.innerHTML = '<li class="text-xs text-slate-400 italic py-2">Belum ada pengingat di tanggal ini.</li>';
+            } else {
+                dayListEl.innerHTML = dayItems.map(r => `
+                    <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400">⏰ ${escapeHtml(r.time)}</p>
+                            <p class="text-xs font-medium break-words">${escapeHtml(r.title)}</p>
+                        </div>
+                        <button type="button" onclick="deleteReminder(${r.id})" class="text-[11px] font-semibold text-rose-500 hover:underline shrink-0">Hapus</button>
+                    </li>
+                `).join('');
+            }
+
+            const allListEl = document.getElementById('all-rem-list');
+            if (all.length === 0) {
+                allListEl.innerHTML = '<li class="text-xs text-slate-400 italic">Belum ada pengingat terjadwal. Pilih tanggal di kalender dan tambahkan pengingat pertamamu!</li>';
+            } else {
+                allListEl.innerHTML = all.map(r => `
+                    <li class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${prettyDate(r.date)} • <span class="text-indigo-600 dark:text-indigo-400 font-bold">${escapeHtml(r.time)}</span></p>
+                            <p class="text-sm font-semibold break-words mt-0.5">${escapeHtml(r.title)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${r.fired ? `<button type="button" onclick="resetReminder(${r.id})" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-xs font-semibold">Aktifkan Lagi</button>` : ''}
+                            <button type="button" onclick="deleteReminder(${r.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-semibold">Hapus</button>
+                        </div>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function renderAll() {
+            renderCalendar();
+            renderLists();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+            document.querySelector('main').insertAdjacentHTML('beforeend',
+                '<button type="button" onclick="startAlarm(\'Tes alarm\')" class="mt-4 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">🔔 Tes bunyi alarm</button>');
+        });
+        document.addEventListener('fokusin:sync', renderAll);
+    </script>
+</body>
+</html>

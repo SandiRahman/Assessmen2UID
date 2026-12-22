@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fokus.in — Produktivitas Mahasiswa</title>
+    <script src="theme.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen" style="scroll-behavior:smooth">
+    <nav class="sticky top-0 z-30 px-4 sm:px-8 py-4 flex justify-between items-center gap-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+        <a href="index.html" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">fokus.in</a>
+        <div class="flex items-center gap-3 sm:gap-6 text-sm font-medium">
+            <a href="#fitur" class="hidden sm:block">Fitur</a>
+            <a href="#cara" class="hidden sm:block">Cara kerja</a>
+            <button id="theme-toggle-btn" onclick="toggleGlobalTheme()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs">☀️ Light</button>
+            <a id="nav-login" href="login.html" class="px-4 py-2 rounded-xl bg-indigo-600 text-white">Masuk</a>
+        </div>
+    </nav>
+    <main>
+        <header class="text-center px-6 py-20 sm:py-28">
+            <h1 class="text-4xl md:text-6xl font-extrabold max-w-3xl mx-auto mb-5">Satu ruang untuk fokus, tugas, dan catatan</h1>
+            <p class="text-slate-600 dark:text-slate-400 max-w-xl mx-auto mb-8">Atur waktu belajar, pantau energi diri, dan selesaikan tugas tanpa berpindah aplikasi.</p>
+            <a href="login.html" class="inline-block px-6 py-3 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Mulai sekarang</a>
+        </header>
+        <section id="fitur" class="max-w-5xl mx-auto px-6 py-10 scroll-mt-20">
+            <h2 class="text-2xl font-bold mb-6 text-center">Fitur</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><div class="text-3xl mb-2">⏱️</div><h3 class="font-bold mb-1">Pomodoro adaptif</h3><p class="text-sm text-slate-500 dark:text-slate-400">Pilih sesi 25 atau 50 menit sesuai tenagamu.</p></div>
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><div class="text-3xl mb-2">⚡</div><h3 class="font-bold mb-1">Energi diri</h3><p class="text-sm text-slate-500 dark:text-slate-400">Pantau levelmu dan tahu kapan perlu istirahat.</p></div>
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><div class="text-3xl mb-2">✅</div><h3 class="font-bold mb-1">Task manager</h3><p class="text-sm text-slate-500 dark:text-slate-400">Urutkan tugas berdasarkan prioritas.</p></div>
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><div class="text-3xl mb-2">📚</div><h3 class="font-bold mb-1">Study notes</h3><p class="text-sm text-slate-500 dark:text-slate-400">Simpan catatan belajar di satu tempat.</p></div>
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><div class="text-3xl mb-2">📊</div><h3 class="font-bold mb-1">Statistik & streak</h3><p class="text-sm text-slate-500 dark:text-slate-400">Pantau statistik belajar dan jaga streak fokusmu dari hari ke hari.</p></div>
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><div class="text-3xl mb-2">⏰</div><h3 class="font-bold mb-1">Pengingat</h3><p class="text-sm text-slate-500 dark:text-slate-400">Atur jam belajar supaya tidak terlewat.</p></div>
+                
+            </div>
+        </section>
+        <section id="cara" class="max-w-5xl mx-auto px-6 py-10 scroll-mt-20">
+            <h2 class="text-2xl font-bold mb-6 text-center">Cara kerja</h2>
+            <ol class="grid gap-4 sm:grid-cols-3"><li class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><h3 class="font-bold">1. Masuk</h3><p class="text-sm text-slate-500 dark:text-slate-400">Isi nama dan email.</p></li><li class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><h3 class="font-bold">2. Susun tugas</h3><p class="text-sm text-slate-500 dark:text-slate-400">Tentukan yang paling penting.</p></li><li class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow border border-slate-200 dark:border-slate-800"><h3 class="font-bold">3. Mulai fokus</h3><p class="text-sm text-slate-500 dark:text-slate-400">Nyalakan timer dan kerjakan.</p></li></ol>
+        </section>
+    </main>
+    <footer class="text-center text-xs text-slate-500 py-8 border-t border-slate-200 dark:border-slate-800">fokus.in</footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (getCurrentUser()) {
+                const a = document.getElementById('nav-login');
+                a.textContent = 'Dashboard'; a.href = 'app.html';
+            }
+        });
+    </script>
+</body>
+</html>
